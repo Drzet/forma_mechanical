@@ -1,0 +1,6 @@
+# Python 3.10+. Geometry verification and STL utilities.
+numpy
+scipy
+shapely>=2
+trimesh
+networkx

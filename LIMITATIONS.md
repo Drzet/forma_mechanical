@@ -1,0 +1,22 @@
+# Limits, counterexamples and workarounds
+
+S = source-confirmed, E = reproduced on the Linux release, M = deduction, H = unverified on this build. Executable reproductions are in tests/regression.py unless another test is named.
+
+| Evidence | Failure or discrepancy | Action |
+|---|---|---|
+| S/E | Loft resamples even an equal-count polygon. A 7×4 rectangle extruded 5 high has expected volume 140. With loft N=8 its corners are shaved and volume is 130.625; N=22 restores the exact polygon. The starting-phase comment in primitives.rs incorrectly implies +X alignment. | For a constant section use extrude2d or sweep. Otherwise require each corner distance kP/N or use explicit indexed rings. |
+| S/E | 144 requested loft points clamp to 128. Plain sweep accepted 257 rail points; adding 1° twist selected the advanced path and rejected the same rail. | Select resolution from the active implementation. Read warnings. |
+| H, earlier model | The prior elbow run reported ~0.104 mm deviation at the loft cap and ~1.85–1.90 mm for a particular curve-warped morph. Original intermediate meshes are unavailable. Neither number is a general bound. | Change to the verified indexed-ring strategy for specified section geometry; rerun a task-specific section oracle. |
+| S/E | The stock section query counts 64 loops on a 2 mm rod modelled numerically in metres, one loop with millimetre coordinates. Tagged source retains fixed model-space join distances. Upstream #186. | Model millimetre hardware in mm, and slice the final mesh independently. Changing the units label alone does not rescale geometry. |
+| E | A simple interior diamond in a pentagonal plate fails strict extrude2d(holes=...). Upstream #184. A through-going separate diamond cutter produced one watertight genus-one solid, volume 203, at the original coordinates. | Use the regression's cutter; moving the hole to suit triangulation violates the design. |
+| E | Three-box union in upstream #190 fails strictness. The same issue's 800-case statistics refer to a different revision; this package reproduces only the stated three-box case. | Examine point/edge contacts, volume and vertex fans. A relaxed export is diagnostic. |
+| S/E | A successful fused MCP eval can leave a new part and a first file after the second export fails. Confirmed on both tested MCP hosts. | Stage, inspect, and explicitly undo or roll back. See tests/mcp_state.py. |
+| S | Four-corner face triangulation chooses the shorter diagonal without a concavity test. Upstream #183 concerns GLB. | Supply triangles for concave or warped quads. Check the **delivered** format. |
+| S | Solidify uses a bounded vertex miter and conditional self-intersection guard. Thick loft can displace inner lips axially. Shell recognizes Z-prismatic stock and otherwise calls solidify. | For exact section wall or datum-preserving lips construct matched inner/outer profiles. |
+| S | Global subdivision can stop before the requested axial step. Surface approximations remain chordal. Remesh caps axial voxel resolution and alters topology. | Keep a geometric error budget; track the smallest retained feature and actual max gap between samples. |
+| S | A registered healthy mesh can still contain the wrong bore, an unwanted disconnected part, or an unwanted sealed cavity. STEP is planar B-rep; STL loses grouping, materials and declared units. | Check required component count and sections, choose export format by downstream contract. |
+| S | Source/ABI, executable and runtime may differ despite similar naming. The supplied sandbox CLI reported 0.4.4; it passed the historical square-loft and symmetric-bend controls. | Keep the binary fingerprint with each result. Treat earlier incident reports as leads. |
+
+The issue index in reference/issues.md includes reports from other revisions and hosts. An entry alone is not evidence of a defect in this tag. For untested combinations use one isolated geometry with an independent observable; record version, inputs, expected/actual and which layer failed.
+
+For flanged through-ducts, group disjoint addends after a failed sequential union or construct the annular transitions directly. Report tiny positive-area slivers separately from exact degeneracy and facet-normal mismatches. Dense surface sampling excludes intentional features and cannot certify a continuous bound. See [mesh workflow](reference/mesh.md) and [ring-cycle recipe](recipes/ring_cycle.md).
