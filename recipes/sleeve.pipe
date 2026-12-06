@@ -1,0 +1,7 @@
+units("mm")
+ri=4
+ro=9
+h=12
+shoulder=4
+rim=12
+a=revolve([(ri,0),(rim,0),(rim,shoulder),(ro,shoulder),(ro,h),(ri,h),(ri,0)],96)

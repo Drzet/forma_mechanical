@@ -1,0 +1,8 @@
+units("mm")
+h=6
+depth=2
+e=0.1
+_pilot=cyl(1.5,h+2*e,z0=-e)
+_counter=cyl(3,depth+e,z0=h-depth)
+_tool=_pilot | add(_counter)
+a=box(30,18,h,z0=0) | cut(_tool,at=[(-8,0,0),(8,0,0)])

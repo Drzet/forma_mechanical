@@ -1,0 +1,31 @@
+units("mm")
+f=8
+lower_flange=42
+lower_pitch=33
+lower_count=6
+lower_angle=15
+upper_count=4
+upper_angle=45
+rb=25
+ib=17
+bolt=2.6
+counter=4.5
+depth=3
+n=80
+nh=32
+e=0.02
+h=64
+x=-9
+y=15
+upper_flange=35
+upper_pitch=28
+rt=22
+it=14
+def ring(r,cx,cy) = [(cx+r*cos(2*pi*i/n),cy+r*sin(2*pi*i/n)) for i in range(n)]
+def positions(count,r,a,cx,cy,z) = [(cx+r*cos(2*pi*i/count+a*pi/180),cy+r*sin(2*pi*i/count+a*pi/180),z) for i in range(count)]
+adapter=loft([(0,ring(lower_flange,0,0)),(f,ring(lower_flange,0,0)),(f,ring(rb,0,0)),(h-f,ring(rt,x,y)),(h-f,ring(upper_flange,x,y)),(h,ring(upper_flange,x,y))],segs=n)
+ | cut(cyl(bolt,f+2*e,segs=nh),at=positions(lower_count,lower_pitch,lower_angle,0,0,f/2))
+ | cut(cyl(counter,depth+e,segs=nh),at=positions(lower_count,lower_pitch,lower_angle,0,0,(depth-e)/2))
+ | cut(cyl(bolt,f+2*e,segs=nh),at=positions(upper_count,upper_pitch,upper_angle,x,y,h-f/2))
+ | cut(cyl(counter,depth+e,segs=nh),at=positions(upper_count,upper_pitch,upper_angle,x,y,h-(depth-e)/2))
+ | cut(loft([(-e,ring(ib,0,0)),(f,ring(ib,0,0)),(h-f,ring(it,x,y)),(h+e,ring(it,x,y))],segs=n))

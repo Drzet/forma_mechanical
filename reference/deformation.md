@@ -1,0 +1,20 @@
+# Deformation and wall definitions
+
+**S** — forma-core/src/deform.rs (subdivide_for_deform, deform_simple, deform_curve, deform_lattice, solidify_mesh), ops.rs (shell_solid). Here c is the **axis-aligned bounding-box midpoint**. Rotating stock first changes its box and therefore changes its deformation.
+
+| Operation | Mapping and selection rule |
+|---|---|
+| Z bend by A radians | L=max(Z span,1e-6), R=L/A, u=(z−cz)/R, q=R−(x−cx). New point (cx+R−q cos u, y, cz+q sin u). Positive angle bends +Z toward +X. For X and Y longitudinal axes positive bend goes toward +Z. Magnitudes ≤1e-5 rad skip the warp. Keep q positive for a nonfolding positive-radius bend. |
+| Twist | At normalized axial position s in [0,1], local rotation around the box centreline is (s−0.5)A. Ends carry −A/2 and +A/2. Add a rigid rotation to register an end. |
+| Taper | Transverse scale 1+s·clamp(factor,−.95,4); low end remains full scale. For desired top/bottom ratio k choose k−1 within the implemented interval. |
+| Curve warp | 2–256 path points, total chord length ≥1e-6. Map stock's full axial span to full polyline by cumulative chord length. Linearly interpolate frame normals and binormals separately then normalize each. Their dot product need not remain zero between stations (M). Starting N=T×Z for a shallow tangent, T×Y near vertical. A straight +Z path maps local x toward −X. Use explicit frames for keyed profiles. |
+| Lattice | Supply eight **world positions** in 000,100,010,110,001,101,011,111 order (X fastest). Map stock AABB coordinates to trilinear interpolation of corners. Degenerate spans floored to 1e-6. Use an affine cage for a shear. Folded cages can invert the solid. |
+
+**Refinement budget.** Input faces are triangulated. Each uniform midpoint pass quadruples triangles, with shared edge midpoints. At most four passes, stop before a pass would exceed 40,000 triangles or when max edge ≤1.15×max(axis span/steps,1e-4). Existing dense input can exceed 40k and receive zero passes. Explicit simple-deform steps clamp 2–24; automatic taper uses 8, bend/twist clamp ceil(|angle°|/12) to 8–24. Curve derives steps from path count and ignores simple-deform subdivs/factor. Lattice uses six Z steps. Long transverse edges can drive global refinement. Measure actual station spacing.
+
+**Choose a wall definition first.**
+
+- For an extrusion with an inward parallel polygon, offset each edge line along its unit normal by t and intersect adjacent offset lines. Check collapsed notches, loop intersections and disjoint holes. For a smooth convex section p(s) use p+t·n_out. Polygon corners need a specified join (miter, round, bevel). A rounded rectangle with specified outer parallel curve adds 2t to width/height and t to corner radius. For a curved variable section this gives *section* thickness. A tilted wall has a different 3D-normal thickness.
+- shell(t,open_top=true) recognises a Z-prismatic footprint and builds a polygon-offset cavity, including clearance tests around holes. For other stock it calls solidify_mesh with offset −1 and the same open_top flag. Apply before rotating a Z-prism.
+- solidify(t,offset=-1,open_top=false) uses angle-weighted face normals at each vertex. It scales displacement by min(2.2,1/max(.45,min qualifying dot)); face dots ≤.1 are ignored. Implementation uses the minimum qualifying dot, despite a source comment describing the mean. Outer/inner multipliers are (offset±1)/2 with offset clamped to [−1,1]. The closed result can have separate nested boundary components. open_top looks for a horizontal cap near global zmax. It can fail on a dome. A trimmed-Z-cap fallback handles some inverted inner cap transitions.
+- Solidify's face inversion checks and its self-intersection test (at most 8,000 output faces on the ordinary return path) are not a distance certificate. Bounded miter length limits attainable thickness at acute corners. Compare actual surfaces across normals or measure both designed section loops. sheet and thick loft use different displacement laws.

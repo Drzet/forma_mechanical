@@ -1,0 +1,4 @@
+Forma-Pipe // Remesh, Bisect & Import:
+- `remesh(voxel_size=0.0)` — Surface Nets voxel remesh (0 = auto diag/28; heals dirty/multi-shell meshes to watertight)
+- `bisect(normal=(0,0,1), offset=0.0, clear_inner=false)` — exact watertight half-space plane cut + planar cap
+- `load("path.glb|obj|stl")` — import external 3D asset (or uploaded key in forma-server)

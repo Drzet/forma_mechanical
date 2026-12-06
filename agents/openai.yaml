@@ -1,0 +1,14 @@
+interface:
+  display_name: Forma Mechanical
+  short_description: Build and verify mechanical meshes in Forma
+  default_prompt: Use $forma-mechanical to build and verify a dimensioned mechanical
+    part.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

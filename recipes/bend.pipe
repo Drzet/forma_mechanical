@@ -1,0 +1,3 @@
+units("mm")
+r=60
+a=box(4,4,r*pi/2) | deform("bend",angle=90) | rot(0,45,0) | move(r*(1-1/sqrt(2)),0,6+r/sqrt(2))
