@@ -1,1 +1,1 @@
-# forma_mechanical
+# forma_mechanical LLM skill
