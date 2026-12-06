@@ -22,4 +22,16 @@ Check the supplied executable with `forma --version`. Use its CLI directly when 
 | Model to adapt or test to run | [recipes](recipes/index.md) |
 | Conflicting evidence or upstream issue | [limitations](LIMITATIONS.md), [evidence and upstream references](reference/evidence.md) |
 
+**Learning from execution**
+
+| After completing or abandoning a task:
+| Identify newly discovered behaviour, limitations and successful workarounds.
+| Check against existing lessons and references.
+| Retain only novel, transferable knowledge supported by evidence.
+| Create a minimal reproducible regression test where practical.
+| Produce proposed additions using the existing lessons.jsonl schema and identify affected reference files.
+| Do not modify the installed skill without explicit approval. Save proposed updates in the working directory.
+
+Skip this step if no new knowledge was acquired.
+
 Use [AGENTS.md](AGENTS.md) for short project instructions. Retrieve individual records from lessons.jsonl by operation. S = tagged source, E = executable observation, M = mathematical deduction, H = unverified report.
